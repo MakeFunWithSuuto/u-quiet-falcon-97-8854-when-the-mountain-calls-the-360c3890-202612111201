@@ -1,53 +1,44 @@
-// Keyboard and pointer input. Held keys give a steering direction; one-shot presses (start or
-// restart, pause) are queued as bit flags and taken once by the loop, so a press between two
-// frames is never lost and never counted twice.
+/**
+ * Keyboard & button input handler for CAIRNLINE.
+ * Supports WASD, Arrow keys, Vi keys (HJKL), numeric 1-5 tactical choices,
+ * Space/. wait, R retry same seed, N roll new seed, and M mute toggle.
+ */
 
-export const ACTION_CONFIRM = 1;
-export const ACTION_PAUSE = 2;
+export function bindKeyboardInput(actions) {
+  function onKeyDown(ev) {
+    if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+    const key = ev.key;
 
-const LEFT = new Set(['ArrowLeft', 'KeyA']);
-const RIGHT = new Set(['ArrowRight', 'KeyD']);
-const CONFIRM = new Set(['Space', 'Enter']);
-const PAUSE = new Set(['KeyP', 'Escape']);
+    if (key === 'ArrowUp' || key === 'w' || key === 'W' || key === 'k' || key === 'K') {
+      ev.preventDefault();
+      actions.move(0, -1);
+    } else if (key === 'ArrowDown' || key === 's' || key === 'S' || key === 'j' || key === 'J') {
+      ev.preventDefault();
+      actions.move(0, 1);
+    } else if (key === 'ArrowLeft' || key === 'a' || key === 'A' || key === 'h' || key === 'H') {
+      ev.preventDefault();
+      actions.move(-1, 0);
+    } else if (key === 'ArrowRight' || key === 'd' || key === 'D' || key === 'l' || key === 'L') {
+      ev.preventDefault();
+      actions.move(1, 0);
+    } else if (key === '1' || key === '2' || key === '3' || key === '4' || key === '5') {
+      ev.preventDefault();
+      actions.tactic(Number(key) - 1);
+    } else if (key === ' ' || key === '.') {
+      ev.preventDefault();
+      actions.wait();
+    } else if (key === 'r' || key === 'R') {
+      ev.preventDefault();
+      actions.retry();
+    } else if (key === 'n' || key === 'N') {
+      ev.preventDefault();
+      actions.newSeed();
+    } else if (key === 'm' || key === 'M') {
+      ev.preventDefault();
+      actions.toggleMute();
+    }
+  }
 
-export function createInput(target) {
-  let left = false;
-  let right = false;
-  let actions = 0;
-
-  window.addEventListener('keydown', (event) => {
-    if (LEFT.has(event.code)) left = true;
-    else if (RIGHT.has(event.code)) right = true;
-    else if (CONFIRM.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_CONFIRM;
-    } else if (PAUSE.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_PAUSE;
-    } else return;
-    event.preventDefault();
-  });
-  window.addEventListener('keyup', (event) => {
-    if (LEFT.has(event.code)) left = false;
-    else if (RIGHT.has(event.code)) right = false;
-  });
-  // A key released while the tab is hidden never sends keyup: let go of everything on blur.
-  window.addEventListener('blur', () => {
-    left = false;
-    right = false;
-  });
-  target.addEventListener('pointerdown', () => {
-    actions |= ACTION_CONFIRM;
-  });
-
-  return {
-    /** -1 for left, 1 for right, 0 for neither or both. */
-    direction() {
-      return (right ? 1 : 0) - (left ? 1 : 0);
-    },
-    /** The one-shot presses since the last call, as ACTION_* flags. */
-    takeActions() {
-      const taken = actions;
-      actions = 0;
-      return taken;
-    },
-  };
+  window.addEventListener('keydown', onKeyDown);
+  return () => window.removeEventListener('keydown', onKeyDown);
 }

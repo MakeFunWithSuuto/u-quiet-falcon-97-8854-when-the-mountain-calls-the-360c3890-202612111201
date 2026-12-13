@@ -1,19 +1,84 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Block Dodger</title>
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #11141b; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  /* Read aloud, never shown: the status line screen readers announce. */
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAIRNLINE: When the Mountain Calls — Tactical ASCII Roguelike</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b1016'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='22' fill='%23ffbe55'%3E@%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<canvas id="game" aria-label="Block Dodger: move the paddle left and right to dodge falling blocks and catch coins"></canvas>
-<p id="status" role="status" aria-live="polite"></p>
-<script type="module" src="./src/main.js"></script>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-row">
+        <div class="brand-group">
+          <span class="brand-mark">@</span>
+          <h1 class="brand-title">CAIRNLINE <span class="brand-sub">When the Mountain Calls</span></h1>
+        </div>
+        <div class="status-pills">
+          <span id="top-seed" class="pill pill-seed">SEED CAIRN-4821</span>
+          <span id="top-phase" class="pill-phase is-ascent">ASCENT · REGIONS 1→9</span>
+          <span id="top-hp" class="pill-hp">@ HP 20/20</span>
+          <span id="top-turn" class="pill">TURN 1</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-retry" type="button" class="mini-btn">[R] Retry</button>
+          <button id="btn-seed" type="button" class="mini-btn">[N] Seed</button>
+          <button id="btn-mute" type="button" class="mini-btn">[M] Sound: On</button>
+        </div>
+      </div>
+      <nav id="region-ribbon" class="region-ribbon" aria-label="Nine connected mountain pass regions"></nav>
+    </header>
+
+    <main class="workspace">
+      <section class="map-column">
+        <div class="map-header">
+          <span id="map-region-title" class="map-region-title">REGION 1/9 · Timberline Trailhead (1,920m)</span>
+          <div class="map-badges">
+            <span id="map-quest-badge" class="map-badge">RECOVER RELIC</span>
+            <span id="map-clue-badge" class="map-badge is-clue-wait">TRUE CLUE: SEARCH (?)</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="ascii-map" aria-label="CAIRNLINE ASCII Mountain Pass Map"></canvas>
+          <div id="outcome-modal" class="outcome-modal is-hidden" role="dialog" aria-live="polite"></div>
+        </div>
+
+        <div class="legend-strip">
+          <span><b>@</b> You</span>
+          <span><b>#</b> Cliff</span>
+          <span><b>^</b> Ledge</span>
+          <span><b>=</b> Ice[c]</span>
+          <span><b>~</b> Chasm[r]</span>
+          <span><b>:</b> Scree[p]</span>
+          <span><b>%</b> Rubble[p]</span>
+          <span><b>;</b> Fog[l]</span>
+          <span><b>"</b> Gale[t]</span>
+          <span><b>*</b> Ward[b]</span>
+          <span><b>?</b> Clue</span>
+          <span><b>&lt;&gt;</b> Gates</span>
+        </div>
+
+        <div id="log-list" class="log-box" aria-live="polite"></div>
+      </section>
+
+      <aside class="sidebar">
+        <section id="primary-panel" class="side-section primary-panel"></section>
+        <section id="quest-panel" class="side-section quest-panel"></section>
+        <section class="side-section">
+          <div class="gear-header">CARRIED GEAR &amp; DANGER GATES (6 ALPINE TOOLS)</div>
+          <div id="gear-grid" class="gear-grid"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer-bar">
+      <span>KEYS: WASD/Arrows Move · 1–4 Tactics · Space Wait · R Retry · N Seed</span>
+      <span class="footer-credits"><strong>CREDITS:</strong> CAIRNLINE Original ASCII Roguelike · Custom Canvas ASCII &amp; WebAudio Foley (No External Packs · MIT)</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
